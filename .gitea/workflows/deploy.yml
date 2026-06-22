@@ -1,0 +1,45 @@
+name: Build & Deploy (Coolify)
+
+on:
+  push:
+    branches: [main]
+
+env:
+  GITEA_REGISTRY: 192.168.1.151:3000
+  APP_NAME: local-rag-app
+  COOLIFY_URL: http://192.168.1.157:8000
+  COOLIFY_APP_UUID: ri5rc91sek2alzsm66ttvqy1
+
+# Secrets (Settings → Secrets → Actions):
+#   REGISTRY_USERNAME  — user Gitea push image (admin)
+#   REGISTRY_PASSWORD  — Gitea access token (scope write:package)
+#   COOLIFY_TOKEN      — API token Coolify (write + deploy)
+#
+# Lưu ý: image name của app Coolify đã set sẵn = <registry>/LMK/local-rag-app:latest
+# (set qua tinker vì API 4.1.2 validator chặn registry có port). Workflow chỉ push :latest
+# rồi force-deploy để Coolify pull lại image mới — KHÔNG PATCH (PATCH bị validator chặn).
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Login to Gitea Registry
+        run: |
+          echo "${{ secrets.REGISTRY_PASSWORD }}" | \
+            docker login ${{ env.GITEA_REGISTRY }} \
+              -u "${{ secrets.REGISTRY_USERNAME }}" --password-stdin
+
+      - name: Build & Push image
+        run: |
+          IMAGE="${{ env.GITEA_REGISTRY }}/${{ gitea.repository_owner }}/${{ env.APP_NAME }}"
+          docker build -t "${IMAGE}:latest" -t "${IMAGE}:${{ gitea.sha }}" .
+          docker push "${IMAGE}:latest"
+          docker push "${IMAGE}:${{ gitea.sha }}"
+
+      - name: Trigger Coolify deploy (force pull latest)
+        run: |
+          curl -fsS "${COOLIFY_URL}/api/v1/deploy?uuid=${COOLIFY_APP_UUID}&force=true" \
+            -H "Authorization: Bearer ${{ secrets.COOLIFY_TOKEN }}"
