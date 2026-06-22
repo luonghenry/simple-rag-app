@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Poetry (giữ lock, bỏ venv)
+# poetry.lock được commit
+
+# App data / secrets
+data/
+.env
+*.md.bak
+
+# Model cache (sentence-transformers tải về)
+.cache/
