@@ -6,7 +6,8 @@ on:
 
 env:
   GITEA_REGISTRY: 192.168.1.151:3000
-  APP_NAME: local-rag-app
+  # Docker repo name PHẢI chữ thường (owner LMK -> lmk)
+  IMAGE: 192.168.1.151:3000/lmk/local-rag-app
   COOLIFY_URL: http://192.168.1.157:8000
   COOLIFY_APP_UUID: ri5rc91sek2alzsm66ttvqy1
 
@@ -15,9 +16,9 @@ env:
 #   REGISTRY_PASSWORD  — Gitea access token (scope write:package)
 #   COOLIFY_TOKEN      — API token Coolify (write + deploy)
 #
-# Lưu ý: image name của app Coolify đã set sẵn = <registry>/LMK/local-rag-app:latest
-# (set qua tinker vì API 4.1.2 validator chặn registry có port). Workflow chỉ push :latest
-# rồi force-deploy để Coolify pull lại image mới — KHÔNG PATCH (PATCH bị validator chặn).
+# Image name của app Coolify đã set sẵn = 192.168.1.151:3000/lmk/local-rag-app:latest
+# (qua tinker vì API 4.1.2 validator chặn registry có port). Workflow push :latest rồi
+# force-deploy để Coolify pull lại — KHÔNG PATCH (PATCH cũng bị validator chặn).
 
 jobs:
   build-and-deploy:
@@ -34,7 +35,6 @@ jobs:
 
       - name: Build & Push image
         run: |
-          IMAGE="${{ env.GITEA_REGISTRY }}/${{ gitea.repository_owner }}/${{ env.APP_NAME }}"
           docker build -t "${IMAGE}:latest" -t "${IMAGE}:${{ gitea.sha }}" .
           docker push "${IMAGE}:latest"
           docker push "${IMAGE}:${{ gitea.sha }}"
