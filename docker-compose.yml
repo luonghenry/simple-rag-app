@@ -1,0 +1,16 @@
+services:
+  app:
+    build: .
+    image: luonghenrynguyen/local-rag:latest
+    ports:
+      - "8501:8501"
+    environment:
+      # Gemini API (mặc định). Đặt key ở .env hoặc shell: GEMINI_API_KEY=...
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      # LM Studio (nếu dùng local thay Gemini) — bỏ comment + LM Studio bind 0.0.0.0:
+      # - MODEL_URL=http://host.docker.internal:1234/v1
+    volumes:
+      - ./data:/app/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped

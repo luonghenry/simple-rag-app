@@ -3,9 +3,10 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
+env/
 
-# Poetry (giữ lock, bỏ venv)
-# poetry.lock được commit
+# Streamlit
+.streamlit/
 
 # App data / secrets
 data/
@@ -14,3 +15,11 @@ data/
 
 # Model cache (sentence-transformers tải về)
 .cache/
+
+# Run logs
+.run-*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
